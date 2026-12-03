@@ -83,7 +83,8 @@ pip install xvfbwrapper
 
 - Python 3.11+
 - X Window System
-- Xvfb (`sudo apt install xvfb`, `sudo dnf install xorg-x11-server-Xvfb`, etc)
+- Xvfb (`sudo apt install xvfb`, `sudo dnf install xorg-x11-server-Xvfb`,
+  `sudo zypper install xorg-x11-server-Xvfb`, etc)
 - Support for file locking using `fcntl` (POSIX systems)
 
 ----
