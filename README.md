@@ -231,7 +231,6 @@ browser through a fixture.
 
 ```python
 import pytest
-
 from selenium import webdriver
 from xvfbwrapper import Xvfb
 
