@@ -60,7 +60,9 @@ class Xvfb:
         self._tempdir: Path | str = tempdir or tempfile.gettempdir()
         self._timeout: float | None = timeout
         self.new_display: int | None = display
-        self.environ: MutableMapping[str, str] = environ or os.environ
+        self.environ: MutableMapping[str, str] = (
+            environ if environ is not None else os.environ
+        )
         if set_xdg_session_type:
             os.environ["XDG_SESSION_TYPE"] = "x11"
             self.environ["XDG_SESSION_TYPE"] = "x11"

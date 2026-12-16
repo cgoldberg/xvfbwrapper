@@ -135,6 +135,12 @@ class TestXvfb(XvfbCleanTestCase):
         Xvfb(set_xdg_session_type=True)
         self.assertEqual(os.environ["XDG_SESSION_TYPE"], "x11")
 
+    def test_empty_environ_is_used(self):
+        custom_env = {}
+        xvfb = Xvfb(environ=custom_env)
+        self.assertIs(xvfb.environ, custom_env)
+        self.assertEqual({}, xvfb.environ)
+
     def test_kwargs(self):
         w = 610
         h = 620
