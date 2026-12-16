@@ -364,6 +364,19 @@ class TestXvfb(XvfbCleanTestCase):
             self.assertTrue(lock_file.closed)
             self.assertFalse(lock_path.exists())
 
+    def test_start_fails_if_xvfb_exits_before_display_is_ready(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            xvfb = Xvfb(tempdir=tempdir, display=42)
+            with (
+                patch(
+                    "xvfbwrapper.subprocess.Popen",
+                ) as mock_popen,
+                patch.object(xvfb, "_local_display_exists", return_value=False),
+                self.assertRaisesRegex(RuntimeError, "Xvfb display did not open"),
+            ):
+                mock_popen.return_value.poll.return_value = 1
+                xvfb.start()
+
     def test_get_next_unused_display_does_not_reuse_lock(self):
         xvfb = Xvfb()
         xvfb2 = Xvfb()
