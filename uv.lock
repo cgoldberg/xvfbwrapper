@@ -1194,7 +1194,7 @@ all = [
 
 [[package]]
 name = "xvfbwrapper"
-version = "0.2.39"
+version = "0.2.40.dev0"
 source = { editable = "." }
 
 [package.dev-dependencies]
