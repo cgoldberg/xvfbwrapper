@@ -120,13 +120,17 @@ class Xvfb:
             self.new_display = self._get_next_unused_display()
         display_var = f":{self.new_display}"
         self.xvfb_cmd = ["Xvfb", display_var, *self.extra_xvfb_args]
-        self.proc = subprocess.Popen(
-            self.xvfb_cmd,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            close_fds=True,
-            env=dict(self.environ),
-        )
+        try:
+            self.proc = subprocess.Popen(
+                self.xvfb_cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                close_fds=True,
+                env=dict(self.environ),
+            )
+        except Exception:
+            self._cleanup_lock_file()
+            raise
         start = time.monotonic()
         while not self._local_display_exists(self.new_display):
             time.sleep(1e-3)

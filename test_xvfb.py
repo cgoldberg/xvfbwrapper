@@ -10,6 +10,7 @@ import re
 import tempfile
 import unittest
 from contextlib import suppress
+from pathlib import Path
 from unittest.mock import patch
 
 import psutil
@@ -343,6 +344,25 @@ class TestXvfb(XvfbCleanTestCase):
         pid2 = xvfb.proc.pid
         self.assertIsNotNone(xvfb.proc)
         self.assertNotEqual(pid1, pid2)
+
+    def test_start_cleans_up_lock_when_popen_fails(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            temp_path = Path(tempdir)
+            lock_path = temp_path / ".X42-lock"
+            xvfb = Xvfb(tempdir=temp_path, display=42)
+            self.addCleanup(xvfb._cleanup_lock_file)
+            with (
+                patch(
+                    "xvfbwrapper.subprocess.Popen",
+                    side_effect=OSError("Popen failed"),
+                ),
+                self.assertRaisesRegex(OSError, "Popen failed"),
+            ):
+                xvfb.start()
+            lock_file = xvfb._lock_display_file
+            self.assertIsNotNone(lock_file)
+            self.assertTrue(lock_file.closed)
+            self.assertFalse(lock_path.exists())
 
     def test_get_next_unused_display_does_not_reuse_lock(self):
         xvfb = Xvfb()
