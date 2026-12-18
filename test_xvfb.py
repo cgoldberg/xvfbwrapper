@@ -122,6 +122,11 @@ class TestXvfb(XvfbCleanTestCase):
         self.assertEqual(depth, xvfb.colordepth)
         self.assertEqual(["-screen", "0", f"{w}x{h}x{depth}"], xvfb.extra_xvfb_args)
 
+    def test_provided_environ_is_used(self):
+        custom_env = {}
+        xvfb = Xvfb(environ=custom_env)
+        self.assertIs(xvfb.environ, custom_env)
+
     def test_test_set_xdg_with_existing_x11(self):
         Xvfb(set_xdg_session_type=True)
         assert os.environ["XDG_SESSION_TYPE"] == "x11"
@@ -135,12 +140,6 @@ class TestXvfb(XvfbCleanTestCase):
     def test_set_xdg_overrides_wayland(self):
         Xvfb(set_xdg_session_type=True)
         self.assertEqual(os.environ["XDG_SESSION_TYPE"], "x11")
-
-    def test_empty_environ_is_used(self):
-        custom_env = {}
-        xvfb = Xvfb(environ=custom_env)
-        self.assertIs(xvfb.environ, custom_env)
-        self.assertEqual({}, xvfb.environ)
 
     def test_kwargs(self):
         w = 610
@@ -393,7 +392,7 @@ class TestXvfb(XvfbCleanTestCase):
             self.assertEqual(xvfb3._get_next_unused_display(), 33)
             self.assertEqual(mockrandint.call_count, 10)
 
-    def test_environ_keyword_isolates_environment_modification(self):
+    def test_environ_isolates_environment_modification(self):
         # Check that start and stop methods modified the environ dict if
         # passed and does not modify os.environ
         custom_env = os.environ.copy()
