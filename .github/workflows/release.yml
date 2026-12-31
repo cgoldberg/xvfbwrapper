@@ -9,10 +9,14 @@ permissions:
   contents: read
 
 jobs:
+
   build:
+    name: Build Python distributions
     uses: ./.github/workflows/build.yml
+
   publish:
     name: Validate and publish to PyPI
+    if: github.repository == 'cgoldberg/xvfbwrapper'
     needs: build
     runs-on: ubuntu-latest
     environment:

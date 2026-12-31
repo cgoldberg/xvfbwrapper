@@ -10,7 +10,10 @@ permissions:
   contents: write
 
 jobs:
+
   docs:
+    name: Build and Publish API docs
+    if: github.repository == 'cgoldberg/xvfbwrapper'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
