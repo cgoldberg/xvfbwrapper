@@ -1,4 +1,4 @@
-# Copyright (c) 2012-2026 Corey Goldberg
+# Copyright (c) 2012-2027 Corey Goldberg
 # SPDX-License-Identifier: MIT
 
 """Manage headless displays with Xvfb (X virtual framebuffer).

@@ -13,7 +13,7 @@ configuring and controlling the Xvfb program.
 
 See the [module API documentation][api-docs] for more information.
 
-- Copyright (c) 2012-2026 [Corey Goldberg][github-profile]
+- Copyright (c) 2012-2027 [Corey Goldberg][github-profile]
 - Development: [GitHub][github-repo]
 - Releases: [PyPI][pypi-home]
 - License: [MIT][mit-license]
