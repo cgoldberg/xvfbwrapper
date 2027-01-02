@@ -10,41 +10,13 @@ permissions:
 
 jobs:
 
-  build:
-    name: Build Python distributions
-    uses: ./.github/workflows/build.yml
-
-  publish:
-    name: Validate and publish to PyPI
-    if: github.repository == 'cgoldberg/xvfbwrapper'
-    needs: build
+  validate-release:
+    name: Validate release version
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-    permissions:
-      id-token: write
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.15"
-          check-latest: true
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip tox
-      - name: Download all built distributions
-        uses: actions/download-artifact@v4
-        with:
-          pattern: "*"
-          path: dist
-          merge-multiple: true
-      - name: Validate built distributions
-        run: tox
-        env:
-          TOXENV: check-dist
       - name: Verify tag matches package version
-        if: github.event_name == 'push'
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -59,7 +31,6 @@ jobs:
           print(f"Package version: {package_version}")
           if tag_version != package_version:
               raise SystemExit("Git tag does not match package version")
-          # Require a stable MAJOR.MINOR.PATCH release.
           parts = package_version.split(".")
           if (
               len(parts) != 3
@@ -70,5 +41,45 @@ jobs:
               )
           print("Stable version check passed.")
           PY
+
+  build:
+    name: Build Python distributions
+    needs: validate-release
+    uses: ./.github/workflows/build.yml
+
+  pypi:
+    name: Validate and publish to PyPI
+    if: github.repository == 'cgoldberg/xvfbwrapper'
+    needs: [build, validate-release]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/xvfbwrapper/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          check-latest: true
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip tox
+
+      - name: Download all built distributions
+        uses: actions/download-artifact@v6
+        with:
+          pattern: "*"
+          path: dist
+          merge-multiple: true
+      - name: Validate built distributions
+        run: tox
+        env:
+          TOXENV: check-dist
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
